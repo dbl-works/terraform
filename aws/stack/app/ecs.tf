@@ -33,8 +33,10 @@ module "ecs" {
   monitored_service_groups    = var.monitored_service_groups
   enable_container_insights   = var.enable_container_insights
 
-  alb_access_logs = var.alb_access_logs
-  waf_acl_arn     = var.waf_acl_arn
+  alb_access_logs     = var.alb_access_logs
+  alb_connection_logs = var.alb_connection_logs
+  alb_ssl_policy      = var.alb_ssl_policy
+  waf_acl_arn         = var.waf_acl_arn
 
   allow_internal_traffic_to_ports = var.allow_internal_traffic_to_ports
   allow_alb_traffic_to_ports      = var.allow_alb_traffic_to_ports
