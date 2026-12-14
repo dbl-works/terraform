@@ -239,3 +239,18 @@ variable "alb_access_logs" {
   })
   default = null
 }
+
+variable "alb_connection_logs" {
+  description = "S3 destination for ALB connection logs."
+  type = object({
+    bucket        = string
+    bucket_prefix = optional(string, "lb-connection-logs")
+  })
+  default = null
+}
+
+variable "alb_ssl_policy" {
+  description = "TLS policy for the HTTPS listener. Null leaves the policy unmanaged and keeps the last applied policy. To roll back, set the previous policy name explicitly."
+  type        = string
+  default     = null
+}

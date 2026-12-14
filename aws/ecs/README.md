@@ -12,6 +12,9 @@ For better security, add the WAF module.
 
 ## Usage
 
+Set `alb_connection_logs` to an object with an S3 `bucket` and an optional `bucket_prefix` (default `lb-connection-logs`) to enable connection logs.
+Set `alb_ssl_policy` to choose the HTTPS listener's TLS policy. To roll back, specify the previous policy name explicitly.
+
 ```terraform
 resource "aws_alb_target_group" "facebook" {
   name        = "${local.project}-${local.environment}-facebook"

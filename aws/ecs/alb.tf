@@ -24,6 +24,15 @@ resource "aws_alb" "alb" {
       enabled = true
     }
   }
+
+  dynamic "connection_logs" {
+    for_each = var.alb_connection_logs == null ? [] : [1]
+    content {
+      bucket  = var.alb_connection_logs.bucket
+      prefix  = var.alb_connection_logs.bucket_prefix
+      enabled = true
+    }
+  }
 }
 
 # WAF
@@ -54,6 +63,7 @@ resource "aws_alb_listener" "https" {
   port              = "443"
   protocol          = "HTTPS"
   certificate_arn   = var.certificate_arn
+  ssl_policy        = var.alb_ssl_policy
 
   default_action {
     target_group_arn = aws_alb_target_group.ecs.arn
