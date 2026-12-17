@@ -31,6 +31,7 @@ variable "ecs_config" {
     allowlisted_ssh_ips               = optional(list(string), null)
     service_discovery_enabled         = optional(bool, null)
     alb_subnet_type                   = optional(string, "public")
+    alb_ssl_policy                    = optional(string, null)
   })
 }
 
