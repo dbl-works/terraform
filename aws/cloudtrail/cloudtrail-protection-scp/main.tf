@@ -10,8 +10,11 @@ data "aws_iam_policy_document" "cloudtrail_protection_scp" {
     effect    = "Deny"
     resources = ["*"]
     actions = [
+      # The tag selects the protected trails, so a change of the tag must be denied too.
+      "cloudtrail:AddTags",
       "cloudtrail:DeleteTrail",
       "cloudtrail:PutEventSelectors",
+      "cloudtrail:RemoveTags",
       "cloudtrail:StopLogging",
       "cloudtrail:UpdateTrail",
     ]
