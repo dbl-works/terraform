@@ -85,10 +85,23 @@ resource "aws_iam_policy" "iam-humans-usage" {
         Sid    = "AllowDeleteVirtualMFADevice",
         Effect = "Allow",
         Action = [
-          "iam:DeleteVirtualMFADevice",
-          "iam:DeactivateMFADevice"
+          "iam:DeleteVirtualMFADevice"
         ],
         Resource = "arn:aws:iam::*:mfa/*",
+        Condition = {
+          "Bool" : {
+            "aws:MultiFactorAuthPresent" : "true"
+          }
+        }
+      },
+      {
+        # A session without MFA must not remove the second factor.
+        Sid    = "AllowDeactivateOwnMFADeviceWithMFA",
+        Effect = "Allow",
+        Action = [
+          "iam:DeactivateMFADevice"
+        ],
+        Resource = "arn:aws:iam::*:user/guest/$${aws:username}",
         Condition = {
           "Bool" : {
             "aws:MultiFactorAuthPresent" : "true"
@@ -99,7 +112,6 @@ resource "aws_iam_policy" "iam-humans-usage" {
         Sid    = "AllowManageOwnUserMFA",
         Effect = "Allow",
         Action = [
-          "iam:DeactivateMFADevice",
           "iam:EnableMFADevice",
           "iam:GetUser",
           "iam:ListMFADevices",

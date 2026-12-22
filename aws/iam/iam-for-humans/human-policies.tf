@@ -66,10 +66,23 @@ resource "aws_iam_policy" "iam-humans-usage" {
         }
       },
       {
+        # A session without MFA must not remove the second factor.
+        Sid    = "AllowDeactivateOwnMFADeviceWithMFA",
+        Effect = "Allow",
+        Action = [
+          "iam:DeactivateMFADevice"
+        ],
+        Resource = "arn:aws:iam::*:user/$${aws:username}",
+        Condition = {
+          "Bool" : {
+            "aws:MultiFactorAuthPresent" : "true"
+          }
+        }
+      },
+      {
         Sid    = "AllowManageOwnUserMFA",
         Effect = "Allow",
         Action = [
-          "iam:DeactivateMFADevice",
           "iam:EnableMFADevice",
           "iam:GetUser",
           "iam:ListMFADevices",
