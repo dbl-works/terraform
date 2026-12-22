@@ -191,9 +191,21 @@ resource "aws_iam_policy" "deploy-bot-lambda-access" {
           "iam:ListRolePolicies",
           "iam:GetRolePolicy",
           "iam:GetRole",
-          "iam:PassRole"
         ]
         Resource = "*"
+      },
+      {
+        Effect   = "Allow"
+        Action   = "iam:PassRole"
+        Resource = var.passable_role_arns
+        Condition = {
+          StringEquals = {
+            "iam:PassedToService" = [
+              "ecs-tasks.amazonaws.com",
+              "lambda.amazonaws.com",
+            ]
+          }
+        }
       }
     ]
   })

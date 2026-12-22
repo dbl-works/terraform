@@ -215,6 +215,12 @@ jobs:
           terraform init
           terraform test
 
+      - name: module tests (iam-for-deploy-bot)
+        run: |
+          cd aws/iam/iam-for-deploy-bot
+          terraform init
+          terraform test
+
       # validates the stack as a consumer calls it (provider aliases, mTLS + DNSSEC inputs)
       - name: stack/app consumer validation
         run: |
