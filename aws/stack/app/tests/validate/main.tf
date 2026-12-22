@@ -55,3 +55,21 @@ module "stack" {
     private_key = "validation-only-private-key"
   }
 }
+
+module "stack_without_ssh" {
+  source = "../.."
+
+  providers = {
+    aws           = aws
+    aws.peer      = aws.peer
+    aws.us-east-1 = aws.us-east-1
+  }
+
+  project                     = "validation"
+  environment                 = "test-no-ssh"
+  domain_name                 = "example.com"
+  kms_deletion_window_in_days = 7
+  kms_app_arn                 = "arn:aws:kms:eu-central-1:123456789012:key/00000000-0000-0000-0000-000000000000"
+  vpc_cidr_block              = "10.0.0.0/16"
+  enable_ssh                  = false
+}

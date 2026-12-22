@@ -179,6 +179,7 @@ module "stack" {
     }
   ]
   alb_ssl_policy                  = "ELBSecurityPolicy-TLS13-1-2-Res-2021-06"
+  enable_ssh                      = true # set to false to omit the SSH NLB, port 22 rule, and bastion DNS record
   allowlisted_ssh_ips             = []
   # ECS access has been given to the private S3 bucket created in the stack module
   grant_read_access_to_s3_arns    = []
