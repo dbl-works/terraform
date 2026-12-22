@@ -203,6 +203,12 @@ jobs:
           terraform init
           terraform test
 
+      - name: module tests (iam-policy-for-s3)
+        run: |
+          cd aws/iam/iam-policy-for-s3
+          terraform init
+          terraform test
+
       - name: module tests (aurora)
         run: |
           cd aws/aurora
