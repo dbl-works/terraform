@@ -20,6 +20,10 @@ resource "aws_lb_target_group" "ssh" {
   protocol    = "TCP"
   vpc_id      = var.vpc_id
   target_type = "ip"
+
+  # The NLB has no security group. The "ecs-ssh" rule filters on var.allowlisted_ssh_ips,
+  # which works only if the targets see the client address and not the NLB address.
+  preserve_client_ip = true
 }
 
 resource "aws_lb_listener" "ssh" {
