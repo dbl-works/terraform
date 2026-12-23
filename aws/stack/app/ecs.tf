@@ -41,10 +41,10 @@ module "ecs" {
   alb_listener_rules              = var.alb_listener_rules
   alb_ssl_policy                  = var.alb_ssl_policy
 
-  allowlisted_ssh_ips = distinct(flatten(concat([
+  allowlisted_ssh_ips = var.enable_ssh ? distinct(flatten(concat([
     var.allowlisted_ssh_ips,
     var.vpc_cidr_block
-  ])))
+  ]))) : []
 
   grant_read_access_to_s3_arns = distinct(flatten(concat([
     [for arn in values(module.s3-storage)[*].arn : arn],

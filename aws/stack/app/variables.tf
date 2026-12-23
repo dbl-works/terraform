@@ -557,6 +557,13 @@ variable "ecs_name" {
   default = null
 }
 
+variable "enable_ssh" {
+  description = "Create the SSH Network Load Balancer, security group rule, and bastion DNS record."
+  type        = bool
+  default     = true
+  nullable    = false
+}
+
 variable "allowlisted_ssh_ips" {
   type    = list(string)
   default = []
