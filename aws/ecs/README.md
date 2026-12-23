@@ -76,6 +76,8 @@ module "ecs" {
     }
   ]
 
+  # Only these CIDR blocks reach port 22 through the NLB.
+  # Include the VPC CIDR block: the NLB health checks come from there.
   allowlisted_ssh_ips = [
     local.cidr_block,
     "XX.XX.XX.XX/32", # e.g. a VPN
