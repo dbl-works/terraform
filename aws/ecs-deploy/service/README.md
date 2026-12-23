@@ -37,6 +37,9 @@ module "ecs-deploy" {
     container_port = 8125
     protocol       = "udp"
     mount_points   = []
+    environment_variables = {
+      LOG_LEVEL = "info"
+    }
   }]
 
   aws_lb_target_group_arn = "arn:aws:elasticloadbalancing:eu-central-1:account-id:targetgroup/facebook/xxxxxxxxxxxxxxxx"
