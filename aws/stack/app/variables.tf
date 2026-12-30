@@ -557,16 +557,17 @@ variable "ecs_name" {
   default = null
 }
 
-variable "enable_ssh" {
-  description = "Create the SSH Network Load Balancer, security group rule, and bastion DNS record."
+variable "ssh_load_balancer_enabled" {
+  description = "Create the public SSH Network Load Balancer, its TCP port 22 rule, and the bastion DNS record."
   type        = bool
   default     = true
   nullable    = false
 }
 
 variable "allowlisted_ssh_ips" {
-  type    = list(string)
-  default = []
+  type     = list(string)
+  default  = []
+  nullable = false
 }
 
 variable "grant_read_access_to_s3_arns" {

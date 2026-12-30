@@ -179,7 +179,7 @@ module "stack" {
     }
   ]
   alb_ssl_policy                  = "ELBSecurityPolicy-TLS13-1-2-Res-2021-06"
-  enable_ssh                      = true # set to false to omit the SSH NLB, port 22 rule, and bastion DNS record
+  ssh_load_balancer_enabled       = true
   allowlisted_ssh_ips             = []
   # ECS access has been given to the private S3 bucket created in the stack module
   grant_read_access_to_s3_arns    = []
@@ -291,6 +291,18 @@ module "stack" {
   remote_cidr_blocks = [] # for peering connections
 }
 ```
+
+### Removing the public SSH load balancer
+
+Set `ssh_load_balancer_enabled = false` to omit the public SSH Network Load Balancer, listener, target group, port 22 rule, and bastion DNS record.
+Leave `allowlisted_ssh_ips` empty. This setting does not disable ECS Exec or Session Manager.
+
+For existing stacks, remove service dependencies before Terraform deletes the SSH target group.
+Otherwise, the next deployment can fail when it looks up `<project>-<env>-ssh`.
+
+1. In the deployment stack, set `with_load_balancer = false` on the bastion service or remove the service. Apply the deployment stack.
+2. In the app stack, set `ssh_load_balancer_enabled = false` and `allowlisted_ssh_ips = []`. Apply the app stack.
+3. Remove any DNS records outside this stack that point to the old load balancer.
 
 ### Adopting an existing DNSSEC key
 

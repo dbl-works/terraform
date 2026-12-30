@@ -1,0 +1,1 @@
+- 2026-12-30 Renamed the app stack input to `ssh_load_balancer_enabled`, rejected conflicting SSH allowlists, and documented how to remove the public endpoint safely.

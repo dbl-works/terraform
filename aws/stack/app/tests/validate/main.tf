@@ -56,7 +56,7 @@ module "stack" {
   }
 }
 
-module "stack_without_ssh" {
+module "stack_without_ssh_load_balancer" {
   source = "../.."
 
   providers = {
@@ -71,5 +71,5 @@ module "stack_without_ssh" {
   kms_deletion_window_in_days = 7
   kms_app_arn                 = "arn:aws:kms:eu-central-1:123456789012:key/00000000-0000-0000-0000-000000000000"
   vpc_cidr_block              = "10.0.0.0/16"
-  enable_ssh                  = false
+  ssh_load_balancer_enabled   = false
 }
