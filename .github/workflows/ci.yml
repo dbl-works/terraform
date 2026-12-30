@@ -209,6 +209,18 @@ jobs:
           terraform init
           terraform test
 
+      - name: module tests (iam-for-humans)
+        run: |
+          cd aws/iam/iam-for-humans
+          terraform init
+          terraform test
+
+      - name: module tests (iam-for-guest-humans)
+        run: |
+          cd aws/iam/iam-for-guest-humans
+          terraform init
+          terraform test
+
       - name: module tests (waf)
         run: |
           cd aws/waf
