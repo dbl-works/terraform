@@ -179,3 +179,37 @@ variable "log_min_error_statement" {
     error_message = "The valid values are [debug5, debug4, debug3, debug2, debug1, info, notice, warning, error, log, fatal, panic]"
   }
 }
+
+variable "log_statement" {
+  type        = string
+  default     = "none"
+  nullable    = false
+  description = "Which SQL statements are logged. 'ddl' also logs role and permission changes, including any plain-text password in CREATE ROLE or ALTER ROLE."
+
+  validation {
+    condition     = contains(["none", "ddl", "mod", "all"], var.log_statement)
+    error_message = "The valid values are [none, ddl, mod, all]"
+  }
+}
+
+variable "log_connections" {
+  type        = string
+  default     = null
+  nullable    = true
+  description = "Logs connection attempts and logins. PostgreSQL 17 and older: '0' or '1'. PostgreSQL 18 and newer: 'all' or a comma-separated list of receipt, authentication, authorization, setup_durations. Leave null to keep the engine default (off)."
+
+  validation {
+    condition = var.log_connections == null ? true : (
+      contains(["0", "1", "all"], var.log_connections) ||
+      alltrue([for stage in split(",", var.log_connections) : contains(["receipt", "authentication", "authorization", "setup_durations"], stage)])
+    )
+    error_message = "log_connections must be null, \"0\", \"1\", \"all\", or a comma-separated list (without spaces) of receipt, authentication, authorization, setup_durations."
+  }
+}
+
+variable "log_disconnections" {
+  type        = bool
+  default     = null
+  nullable    = true
+  description = "Logs the end of each session and its duration. Leave null to keep the engine default (off)."
+}
