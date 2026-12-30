@@ -196,3 +196,95 @@ run "rejects_fractional_promotion_tier" {
     var.instances,
   ]
 }
+
+run "logging_defaults_unchanged" {
+  command = plan
+
+  assert {
+    condition     = tomap({ for p in aws_rds_cluster_parameter_group.main.parameter : p.name => p.value }) == tomap({ log_statement = "none", log_min_duration_statement = "-1", log_min_error_statement = "panic" })
+    error_message = "Expected the default cluster parameters to stay unchanged."
+  }
+}
+
+run "logging_enabled_postgres17" {
+  command = plan
+
+  variables {
+    engine_version     = "17.4"
+    log_connections    = "1"
+    log_disconnections = true
+    log_statement      = "ddl"
+  }
+
+  assert {
+    condition     = tomap({ for p in aws_rds_cluster_parameter_group.main.parameter : p.name => p.value }) == tomap({ log_statement = "ddl", log_connections = "1", log_disconnections = "1", log_min_duration_statement = "-1", log_min_error_statement = "panic" })
+    error_message = "Expected connection, disconnection and DDL logging to be set."
+  }
+}
+
+run "logging_enabled_postgres18" {
+  command = plan
+
+  variables {
+    engine_version     = "18.6"
+    log_connections    = "receipt,authentication,authorization"
+    log_disconnections = true
+    log_statement      = "ddl"
+  }
+
+  assert {
+    condition     = tomap({ for p in aws_rds_cluster_parameter_group.main.parameter : p.name => p.value }) == tomap({ log_statement = "ddl", log_connections = "receipt,authentication,authorization", log_disconnections = "1", log_min_duration_statement = "-1", log_min_error_statement = "panic" })
+    error_message = "Expected connection, disconnection and DDL logging to be set."
+  }
+}
+
+run "rejects_boolean_log_connections_on_postgres18" {
+  command = plan
+
+  variables {
+    engine_version  = "18.6"
+    log_connections = "1"
+  }
+
+  expect_failures = [
+    aws_rds_cluster_parameter_group.main,
+  ]
+}
+
+run "rejects_log_connections_stages_on_postgres17" {
+  command = plan
+
+  variables {
+    engine_version  = "17.4"
+    log_connections = "all"
+  }
+
+  expect_failures = [
+    aws_rds_cluster_parameter_group.main,
+  ]
+}
+
+run "rejects_unknown_log_connections_stage" {
+  command = plan
+
+  variables {
+    engine_version  = "18.6"
+    log_connections = "receipt,unknown"
+  }
+
+  expect_failures = [
+    var.log_connections,
+  ]
+}
+
+run "rejects_invalid_log_statement" {
+  command = plan
+
+  variables {
+    log_statement = "everything"
+  }
+
+  expect_failures = [
+    var.log_statement,
+  ]
+}

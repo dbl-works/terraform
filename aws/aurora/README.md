@@ -131,6 +131,9 @@ module "redshift_serverless" {
 | `allow_from_security_groups` | Security groups allowed to connect | `list(string)` | `[]` | no |
 | `snapshot_identifier` | DB snapshot to create cluster from | `string` | `null` | no |
 | `delete_automated_backups` | Delete automated backups after cluster deletion | `bool` | `true` | no |
+| `log_statement` | SQL statements to log: `none`, `ddl`, `mod` or `all` | `string` | `"none"` | no |
+| `log_connections` | Log connections, see [Connection and statement logging](#connection-and-statement-logging) | `string` | `null` (engine default) | no |
+| `log_disconnections` | Log the end of each session and its duration | `bool` | `null` (engine default) | no |
 
 ## Outputs
 
@@ -209,6 +212,25 @@ resource "something" {
   security_group = module.aurora.database_security_group_id  # Points to security_group_id
 }
 ```
+
+## Connection and statement logging
+
+The PostgreSQL log is exported to CloudWatch. By default it contains no connections, disconnections or statements. To log them:
+
+```terraform
+module "aurora" {
+  # ... basic configuration ...
+
+  log_connections    = "receipt,authentication,authorization" # PostgreSQL 17 and older: "1"
+  log_disconnections = true
+  log_statement      = "ddl"
+}
+```
+
+- PostgreSQL 18 replaced the boolean `log_connections` with a list of connection stages. `receipt,authentication,authorization` logs the same as `1` did before. Change the value together with a major version upgrade from 17 to 18.
+- All three parameters are dynamic, so changing them needs no restart. Sessions that are already open keep their old connection and disconnection settings until they reconnect.
+- `log_statement` other than `none` writes passwords in `CREATE ROLE` and `ALTER ROLE` statements to the log in plain text. Set passwords with `\password` in `psql`, which sends only a hash.
+- Statements that run inside a function or a `DO` block are not logged on their own.
 
 ## I/O-Optimized storage and rolling provisioned cutover
 
