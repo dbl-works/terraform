@@ -21,6 +21,16 @@ module "ecs_cluster_services" {
           RAILS_MAX_THREADS   = "4",
         }
       })
+      sidecar_config = [{
+        name                  = "statsd"
+        image_tag             = "v0.10.1"
+        image_name            = "statsd/statsd"
+        container_port        = 8125
+        protocol              = "udp"
+        environment_variables = {
+          LOG_LEVEL = "info"
+        }
+      }]
       cpu                             = 256
       memory                          = 512
     },

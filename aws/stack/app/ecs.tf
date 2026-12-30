@@ -39,11 +39,12 @@ module "ecs" {
   allow_internal_traffic_to_ports = var.allow_internal_traffic_to_ports
   allow_alb_traffic_to_ports      = var.allow_alb_traffic_to_ports
   alb_listener_rules              = var.alb_listener_rules
+  alb_ssl_policy                  = var.alb_ssl_policy
 
-  allowlisted_ssh_ips = distinct(flatten(concat([
+  allowlisted_ssh_ips = var.ssh_load_balancer_enabled ? distinct(flatten(concat([
     var.allowlisted_ssh_ips,
     var.vpc_cidr_block
-  ])))
+  ]))) : []
 
   grant_read_access_to_s3_arns = distinct(flatten(concat([
     [for arn in values(module.s3-storage)[*].arn : arn],

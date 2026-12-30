@@ -49,6 +49,45 @@ variable "instance_count" {
   description = "Number of Nodes in the Aurora cluster. Use 2 for separate writer/reader nodes."
 }
 
+variable "storage_type" {
+  type        = string
+  default     = null
+  nullable    = true
+  description = "Aurora cluster storage configuration ('aurora' for Aurora Standard or 'aurora-iopt1' for Aurora I/O-Optimized). Leave null to let AWS manage the default."
+
+  validation {
+    condition     = var.storage_type == null ? true : contains(["aurora", "aurora-iopt1"], var.storage_type)
+    error_message = "storage_type must be null, \"aurora\", or \"aurora-iopt1\"."
+  }
+}
+
+variable "instances" {
+  type = list(object({
+    instance_class = string
+    promotion_tier = optional(number, 0)
+  }))
+  default     = null
+  nullable    = true
+  description = "Per-instance class and failover promotion tier list. Overrides instance_count and instance_class while preserving count-indexed state addresses."
+
+  validation {
+    condition     = var.instances == null ? true : length(var.instances) > 0
+    error_message = "instances must contain at least one element when non-null."
+  }
+
+  validation {
+    condition     = var.instances == null ? true : alltrue([for i in var.instances : trimspace(i.instance_class) != ""])
+    error_message = "Every entry in instances must specify a non-empty instance_class."
+  }
+
+  validation {
+    condition = var.instances == null ? true : alltrue([
+      for i in var.instances : i.promotion_tier >= 0 && i.promotion_tier <= 15 && floor(i.promotion_tier) == i.promotion_tier
+    ])
+    error_message = "Every entry in instances must specify an integer promotion_tier between 0 and 15."
+  }
+}
+
 variable "engine_version" {
   default     = "17.4"
   type        = string
@@ -139,4 +178,38 @@ variable "log_min_error_statement" {
     condition     = contains(["debug5", "debug4", "debug3", "debug2", "debug1", "info", "notice", "warning", "error", "log", "fatal", "panic"], var.log_min_error_statement)
     error_message = "The valid values are [debug5, debug4, debug3, debug2, debug1, info, notice, warning, error, log, fatal, panic]"
   }
+}
+
+variable "log_statement" {
+  type        = string
+  default     = "none"
+  nullable    = false
+  description = "Which SQL statements are logged. 'ddl' also logs role and permission changes, including any plain-text password in CREATE ROLE or ALTER ROLE."
+
+  validation {
+    condition     = contains(["none", "ddl", "mod", "all"], var.log_statement)
+    error_message = "The valid values are [none, ddl, mod, all]"
+  }
+}
+
+variable "log_connections" {
+  type        = string
+  default     = null
+  nullable    = true
+  description = "Logs connection attempts and logins. PostgreSQL 17 and older: '0' or '1'. PostgreSQL 18 and newer: 'all' or a comma-separated list of receipt, authentication, authorization, setup_durations. Leave null to keep the engine default (off)."
+
+  validation {
+    condition = var.log_connections == null ? true : (
+      contains(["0", "1", "all"], var.log_connections) ||
+      alltrue([for stage in split(",", var.log_connections) : contains(["receipt", "authentication", "authorization", "setup_durations"], stage)])
+    )
+    error_message = "log_connections must be null, \"0\", \"1\", \"all\", or a comma-separated list (without spaces) of receipt, authentication, authorization, setup_durations."
+  }
+}
+
+variable "log_disconnections" {
+  type        = bool
+  default     = null
+  nullable    = true
+  description = "Logs the end of each session and its duration. Leave null to keep the engine default (off)."
 }

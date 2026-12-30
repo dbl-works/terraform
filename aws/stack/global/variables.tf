@@ -151,3 +151,9 @@ variable "circleci_token_rotator" {
     organization_id = string
   })
 }
+
+variable "deploy_bot_passable_role_arns" {
+  description = "ARN patterns of the roles that the deploy bot can pass to Lambda and ECS tasks. null uses the default of the iam-for-deploy-bot module."
+  type        = list(string)
+  default     = null
+}

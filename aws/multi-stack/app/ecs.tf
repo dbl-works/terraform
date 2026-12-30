@@ -53,6 +53,7 @@ module "ecs" {
   }]
   certificate_arn             = length(local.certificate_arn) > 0 ? local.certificate_arn.arn : null
   additional_certificate_arns = local.additional_certificate_arns
+  alb_ssl_policy              = var.ecs_config.alb_ssl_policy
   keep_alive_timeout          = var.ecs_config.keep_alive_timeout
   monitored_service_groups    = var.ecs_config.monitored_service_groups
   enable_container_insights   = var.ecs_config.enable_container_insights

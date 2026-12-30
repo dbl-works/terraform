@@ -28,9 +28,10 @@ data "aws_iam_policy_document" "s3" {
   }
 }
 
-resource "aws_iam_group_policy" "s3" {
+# Attached to the user. A policy on the shared "guest-humans" group applies to the guests of all module instances.
+resource "aws_iam_user_policy" "s3" {
   name   = "s3-access-for-${module.s3.bucket_name}"
-  group  = "guest-humans"
+  user   = aws_iam_user.guest.name
   policy = data.aws_iam_policy_document.s3.json
 }
 

@@ -55,6 +55,9 @@ locals {
 
   sidecar_container_definitions = [for config in var.sidecar_config : templatefile("${path.module}/task-definitions/sidecar.json", {
     CONTAINER_PORT = config.container_port
+    ENVIRONMENT_VARIABLES = jsonencode([
+      for name, value in config.environment_variables : { name : name, value : value }
+    ])
     IMAGE_NAME     = try(config.image_name, null) == null ? "${local.account_id}.dkr.ecr.${local.region}.amazonaws.com/${config.ecr_repo_name}" : config.image_name
     IMAGE_TAG      = try(config.image_tag == null) == null ? var.app_config.image_tag : config.image_tag
     LOG_GROUP_NAME = "/custom/${var.project}/${var.environment}/ecs-${config.name}"

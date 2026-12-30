@@ -9,7 +9,7 @@
     }
   ],
   "essential": true,
-  "environment": [],
+  "environment": ${ENVIRONMENT_VARIABLES},
   "mountPoints": ${MOUNT_POINTS},
   "volumesFrom": [],
   "secrets": ${SECRETS_LIST},

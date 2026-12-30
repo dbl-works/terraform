@@ -531,6 +531,14 @@ variable "alb_listener_rules" {
   default = []
 }
 
+# https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html
+variable "alb_ssl_policy" {
+  description = "SSL policy for the HTTPS listener"
+  type        = string
+  default     = "ELBSecurityPolicy-TLS13-1-2-Res-2021-06"
+  nullable    = false
+}
+
 variable "alb_access_logs" {
   type = object({
     bucket        = string
@@ -549,9 +557,17 @@ variable "ecs_name" {
   default = null
 }
 
+variable "ssh_load_balancer_enabled" {
+  description = "Create the public SSH Network Load Balancer, its TCP port 22 rule, and the bastion DNS record."
+  type        = bool
+  default     = true
+  nullable    = false
+}
+
 variable "allowlisted_ssh_ips" {
-  type    = list(string)
-  default = []
+  type     = list(string)
+  default  = []
+  nullable = false
 }
 
 variable "grant_read_access_to_s3_arns" {

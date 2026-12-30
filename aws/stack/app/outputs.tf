@@ -45,6 +45,11 @@ output "alb_target_group_ecs_arn" {
 }
 output "nlb_target_group_ecs_arn" {
   value = module.ecs.nlb_target_group_ecs_arn
+
+  precondition {
+    condition     = var.ssh_load_balancer_enabled || length(var.allowlisted_ssh_ips) == 0
+    error_message = "Set allowlisted_ssh_ips to [] when ssh_load_balancer_enabled is false."
+  }
 }
 
 
